@@ -1,3 +1,4 @@
+import { formatMessage } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { donationApi } from "../services/api";
 import type { Donation, DonationFilters, DonationInput, DonationStats } from "../types/donation";
@@ -33,7 +34,7 @@ export const useDonations = (filters: DonationFilters) => {
       }
     } catch (requestError) {
       if (requestId === donationRequestIdRef.current) {
-        setError(requestError instanceof Error ? requestError.message : "Failed to load donations.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Failed to load donations."));
       }
     } finally {
       if (requestId === donationRequestIdRef.current) {
@@ -48,7 +49,7 @@ export const useDonations = (filters: DonationFilters) => {
       const statsData = await donationApi.getStats();
       setStats(statsData);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Failed to load donation stats.");
+      setError(requestError instanceof Error ? requestError.message : formatMessage("Failed to load donation stats."));
     }
   }, []);
 
@@ -65,7 +66,7 @@ export const useDonations = (filters: DonationFilters) => {
         await refreshData();
         return donation;
       } catch (requestError) {
-        setError(requestError instanceof Error ? requestError.message : "Could not add donation.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Could not add donation."));
         throw requestError;
       } finally {
         setSubmitting(false);
@@ -80,7 +81,7 @@ export const useDonations = (filters: DonationFilters) => {
       try {
         await donationApi.emailReceipt(donationId, email);
       } catch (requestError) {
-        setError(requestError instanceof Error ? requestError.message : "Could not email receipt.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Could not email receipt."));
         throw requestError;
       }
     },

@@ -1,3 +1,4 @@
+import { t, formatMessage } from "../../i18n";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { CAMPAIGN_OPTIONS, PAYMENT_METHOD_OPTIONS } from "../../data/form-options";
@@ -93,7 +94,7 @@ export const DonationForm = ({
       !payload.paymentMethod ||
       !payload.donationDate
     ) {
-      setContributorError("Donor name, amount, campaign, payment method, and date are required.");
+      setContributorError(formatMessage("Donor name, amount, campaign, payment method, and date are required."));
       return;
     }
 
@@ -128,7 +129,7 @@ export const DonationForm = ({
       onSaved?.(createdDonation);
     } catch (requestError) {
       setContributorError(
-        requestError instanceof Error ? requestError.message : "Could not save donation.",
+        requestError instanceof Error ? requestError.message : formatMessage("Could not save donation."),
       );
     } finally {
       setCreatingContributor(false);
@@ -137,13 +138,13 @@ export const DonationForm = ({
 
   const formContent = (
     <>
-      <h2 className="mb-4 text-lg font-semibold text-[var(--tf-navy)]">Add Donation</h2>
+      <h2 className="mb-4 text-lg font-semibold text-[var(--tf-navy)]">{t("Add Donation")}</h2>
       <form className="grid gap-3" onSubmit={(event) => void handleSubmit(event)}>
         <div className="relative">
           <input
             className="tf-input"
             type="text"
-            placeholder="Search contributor by name or ID"
+            placeholder={t("Search contributor by name or ID")}
             value={contributorQuery}
             onChange={(event) => {
               setContributorQuery(event.target.value);
@@ -177,11 +178,11 @@ export const DonationForm = ({
         </div>
         {selectedContributor && (
           <p className="text-xs text-slate-500">
-            Selected: <span className="font-semibold text-[var(--tf-navy)]">{selectedContributor.name}</span>{" "}
+            {t("Selected:")} <span className="font-semibold text-[var(--tf-navy)]">{selectedContributor.name}</span>{" "}
             ({selectedContributor.contributorId})
           </p>
         )}
-        {contributorError && <p className="text-sm text-rose-500">{contributorError}</p>}
+        {contributorError && <p className="text-sm text-rose-500">{t(contributorError ?? "")}</p>}
 
         {!selectedContributor && (
           <div className="grid gap-3 md:grid-cols-2">
@@ -190,7 +191,7 @@ export const DonationForm = ({
               type="text"
               minLength={2}
               maxLength={100}
-              placeholder="Donor Name"
+              placeholder={t("Donor Name")}
               required
               value={formData.donorName}
               onChange={(event) => updateField("donorName", event.target.value)}
@@ -198,7 +199,7 @@ export const DonationForm = ({
             <input
               className="tf-input"
               type="email"
-              placeholder="Donor Email"
+              placeholder={t("Donor Email")}
               value={formData.donorEmail ?? ""}
               onChange={(event) => updateField("donorEmail", event.target.value)}
             />
@@ -207,7 +208,7 @@ export const DonationForm = ({
               type="text"
               minLength={7}
               maxLength={25}
-              placeholder="Donor Phone"
+              placeholder={t("Donor Phone")}
               value={formData.donorPhone ?? ""}
               onChange={(event) => updateField("donorPhone", event.target.value)}
             />
@@ -215,7 +216,7 @@ export const DonationForm = ({
               className="tf-input min-h-[84px] resize-y md:col-span-2"
               minLength={3}
               maxLength={250}
-              placeholder="Donor Address"
+              placeholder={t("Donor Address")}
               value={formData.donorAddress ?? ""}
               onChange={(event) => updateField("donorAddress", event.target.value)}
             />
@@ -228,7 +229,7 @@ export const DonationForm = ({
             type="number"
             min={1}
             step="0.01"
-            placeholder="Amount"
+            placeholder={t("Amount")}
             required
             value={formData.amount || ""}
             onChange={(event) => updateField("amount", Number(event.target.value))}
@@ -250,7 +251,7 @@ export const DonationForm = ({
           >
             {CAMPAIGN_OPTIONS.map((campaign) => (
               <option key={campaign} value={campaign}>
-                {campaign}
+                {t(campaign)}
               </option>
             ))}
           </select>
@@ -264,14 +265,14 @@ export const DonationForm = ({
           >
             {PAYMENT_METHOD_OPTIONS.map((method) => (
               <option key={method.value} value={method.value}>
-                {method.label}
+                {t(method.label)}
               </option>
             ))}
           </select>
         </div>
         <textarea
           className="tf-input min-h-[84px] resize-y"
-          placeholder="Notes (optional)"
+          placeholder={t("Notes (optional)")}
           value={formData.notes}
           onChange={(event) => updateField("notes", event.target.value)}
         />
@@ -280,7 +281,7 @@ export const DonationForm = ({
           type="submit"
           disabled={loading || creatingContributor}
         >
-          {loading || creatingContributor ? "Saving..." : "Save Donation"}
+          {loading || creatingContributor ? t("Saving...") : t("Save Donation")}
         </button>
       </form>
     </>

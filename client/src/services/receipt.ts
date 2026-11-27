@@ -22,12 +22,11 @@ const pdfSize = {
 
 const colors = {
   page: "#dfeaf4",
-  ink: "#000000", // #414b96
+  ink: "#414b96",
   accent: "#b13b39",
 };
 
-const handwritingFontFamily =
-  '"Segoe Script", "Segoe Print", "Lucida Handwriting", "Bradley Hand", "Brush Script MT", "Comic Sans MS", cursive';
+const receiptFontFamily = '"DM Sans", "Segoe UI", Arial, sans-serif';
 const urduFontFamily = '"Noto Nastaliq Urdu", "Noto Naskh Arabic", "Segoe UI", sans-serif';
 const urduCharacterPattern = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/u;
 
@@ -160,28 +159,6 @@ const applyStyles = (element: HTMLElement, styles: Partial<CSSStyleDeclaration>)
   Object.assign(element.style, styles);
 };
 
-const fitText = (element: HTMLElement, options: { maxFontSize: number; minFontSize: number }) => {
-  let fontSize = options.maxFontSize;
-  element.style.fontSize = `${fontSize}px`;
-
-  while (
-    fontSize > options.minFontSize &&
-    (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
-  ) {
-    fontSize -= 1;
-    element.style.fontSize = `${fontSize}px`;
-  }
-};
-
-const fitAutoTextElements = (root: HTMLElement) => {
-  root.querySelectorAll<HTMLElement>("[data-max-font-size]").forEach((element) => {
-    fitText(element, {
-      maxFontSize: Number(element.dataset.maxFontSize),
-      minFontSize: Number(element.dataset.minFontSize),
-    });
-  });
-};
-
 type TextAlign = "left" | "center" | "right";
 type VerticalAlign = "top" | "center" | "bottom";
 
@@ -208,7 +185,7 @@ interface OverlayImageDefinition {
   opacity?: number;
 }
 
-const createHandwrittenText = (
+const createReceiptText = (
   value: string,
   options: Pick<
     OverlayFieldDefinition,
@@ -222,14 +199,15 @@ const createHandwrittenText = (
   applyStyles(text, {
     width: "100%",
     height: "100%",
-    overflow: "hidden",
+    overflow: "visible",
     display: "flex",
     justifyContent:
       resolvedAlign === "center"
         ? "center"
         : resolvedAlign === "right"
-          ? "flex-end"
-          : "flex-start",
+          // Flex start/end follow direction, so RTL starts at the right edge.
+          ? (useUrduFont ? "flex-start" : "flex-end")
+          : (useUrduFont ? "flex-end" : "flex-start"),
     alignItems:
       options.verticalAlign === "top"
         ? "flex-start"
@@ -237,19 +215,25 @@ const createHandwrittenText = (
           ? "center"
           : "flex-end",
     color: options.color ?? colors.ink,
-    fontFamily: useUrduFont ? urduFontFamily : handwritingFontFamily,
+    fontFamily: useUrduFont ? urduFontFamily : receiptFontFamily,
     fontWeight: options.fontWeight ?? "500",
-    fontStyle: useUrduFont ? "normal" : "italic",
+    fontStyle: "normal",
     whiteSpace: "nowrap",
     textAlign: resolvedAlign,
     direction: useUrduFont ? "rtl" : "ltr",
     unicodeBidi: "plaintext",
-    lineHeight: useUrduFont ? "1.1" : "1",
+    lineHeight: useUrduFont ? "2.2" : "1.5",
     letterSpacing: options.letterSpacing ?? (useUrduFont ? "0" : "0.2px"),
   });
   text.dataset.maxFontSize = String(options.maxFontSize);
   text.dataset.minFontSize = String(options.minFontSize);
-  text.textContent = sanitizedValue;
+  text.dataset.verticalAlign = options.verticalAlign ?? "bottom";
+  text.style.fontSize = `${options.maxFontSize}px`;
+  // Keep a complete line box while measuring and fitting the receipt fields.
+  const content = document.createElement("span");
+  content.textContent = sanitizedValue;
+  applyStyles(content, { display: "block", flexShrink: "0", maxWidth: "100%" });
+  text.appendChild(content);
   return text;
 };
 
@@ -261,12 +245,12 @@ const createOverlayField = (value: string, definition: OverlayFieldDefinition) =
     top: `${definition.top}px`,
     width: `${definition.width}px`,
     height: `${definition.height}px`,
-    padding: definition.padding ?? "0 8px 6px 8px",
+    padding: definition.padding ?? "0 8px",
     boxSizing: "border-box",
-    overflow: "hidden",
+    overflow: "visible",
   });
 
-  shell.appendChild(createHandwrittenText(value, definition));
+  shell.appendChild(createReceiptText(value, definition));
   return shell;
 };
 
@@ -332,78 +316,78 @@ const receiptOverlayFields = (donation: Donation): Array<{ value: string; defini
   {
     value: donation.donorName || "N/A",
     definition: {
-      left: 350,
-      top: 600,
-      width: 1500,
-      height: 58,
+      left: 300,
+      top: 568,
+      width: 1340,
+      height: 90,
       maxFontSize: 36,
       minFontSize: 18,
-      verticalAlign: "top",
+      verticalAlign: "bottom",
     },
   },
   {
     value: buildAddressLine(donation),
     definition: {
-      left: 300,
-      top: 700,
-      width: 1510,
-      height: 58,
+      left: 285,
+      top: 668,
+      width: 1355,
+      height: 84,
       maxFontSize: 34,
       minFontSize: 16,
-      verticalAlign: "top",
+      verticalAlign: "bottom",
     },
   },
   {
     value: convertAmountToWords(donation.amount),
     definition: {
       left: 400,
-      top: 795,
-      width: 1330,
-      height: 56,
+      top: 785,
+      width: 1170,
+      height: 62,
       maxFontSize: 34,
       minFontSize: 16,
       letterSpacing: "0.1px",
-      verticalAlign: "top",
+      verticalAlign: "bottom",
     },
   },
   {
     value: formatDate(donation.donationDate, "dd/MM/yyyy"),
     definition: {
-      left: 300,
-      top: 895,
-      width: 430,
-      height: 52,
+      left: 280,
+      top: 890,
+      width: 300,
+      height: 54,
       maxFontSize: 32,
       minFontSize: 17,
-      verticalAlign: "top",
+      verticalAlign: "bottom",
     },
   },
   {
     value: donation.campaign || "N/A",
     definition: {
-      left: 1120,
-      top: 895,
+      left: 1090,
+      top: 890,
       width: 610,
-      height: 52,
+      height: 54,
       maxFontSize: 30,
       minFontSize: 15,
-      verticalAlign: "top",
+      verticalAlign: "bottom",
     },
   },
   {
     value: formatAmountFigure(donation.amount),
     definition: {
-      left: 170,
-      top: 965,
-      width: 355,
-      height: 92,
+      left: 320,
+      top: 990,
+      width: 240,
+      height: 82,
       maxFontSize: 52,
       minFontSize: 28,
       align: "right",
       verticalAlign: "center",
       color: colors.accent,
       fontWeight: "600",
-      padding: "6px 26px 6px 70px",
+      padding: "0 12px",
     },
   },
 ];
@@ -522,9 +506,51 @@ const createReceiptElement = async (donation: Donation) => {
   if (document.fonts?.ready) {
     await document.fonts.ready;
   }
-  fitAutoTextElements(root);
 
   return root;
+};
+
+const drawReceiptText = (canvas: HTMLCanvasElement, root: HTMLElement) => {
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not render receipt text.");
+  const rootBounds = root.getBoundingClientRect();
+  context.save();
+  context.setTransform(canvas.width / pageSize.width, 0, 0, canvas.height / pageSize.height, 0, 0);
+
+  root.querySelectorAll<HTMLElement>("[data-max-font-size]").forEach((element) => {
+    const value = element.textContent ?? "";
+    if (!value) return;
+    const bounds = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    let size = Number(element.dataset.maxFontSize);
+    const minimumSize = Number(element.dataset.minFontSize);
+    context.direction = style.direction === "rtl" ? "rtl" : "ltr";
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    const measure = () => {
+      context.font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
+      return context.measureText(value);
+    };
+    let metrics = measure();
+    while (size > minimumSize &&
+      (Math.max(metrics.width, metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight) > bounds.width ||
+        metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent > bounds.height)) {
+      size -= 1;
+      metrics = measure();
+    }
+
+    const align = style.textAlign as TextAlign;
+    context.textAlign = align;
+    context.fillStyle = style.color;
+    const x = bounds.left - rootBounds.left +
+      (align === "right" ? bounds.width : align === "center" ? bounds.width / 2 : 0);
+    const inkHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+    const verticalSpace = Math.max(0, bounds.height - inkHeight);
+    const offset = element.dataset.verticalAlign === "top" ? 0 : element.dataset.verticalAlign === "bottom" ? verticalSpace : verticalSpace / 2;
+    const y = bounds.top - rootBounds.top + offset + metrics.actualBoundingBoxAscent;
+    context.fillText(value, x, y, bounds.width);
+  });
+  context.restore();
 };
 
 const renderReceiptPdf = async (donation: Donation) => {
@@ -536,7 +562,15 @@ const renderReceiptPdf = async (donation: Donation) => {
       useCORS: true,
       backgroundColor: colors.page,
       logging: false,
+      onclone: (clonedDocument) => {
+        // Draw text with native canvas shaping and actual glyph bounds below.
+        // html2canvas's baseline measurements vary with the dashboard language.
+        clonedDocument.querySelectorAll<HTMLElement>("[data-max-font-size]").forEach((element) => {
+          element.style.visibility = "hidden";
+        });
+      },
     });
+    drawReceiptText(canvas, receiptElement);
 
     const doc = new jsPDF({
       orientation: "landscape",

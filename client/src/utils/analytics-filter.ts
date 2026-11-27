@@ -9,6 +9,7 @@ import {
   startOfWeek,
   startOfYear,
 } from "date-fns";
+import { formatDate } from "./date";
 
 export type AnalyticsFilterType = "weekly" | "monthly" | "yearly" | "day";
 
@@ -70,13 +71,13 @@ export const analyticsFilterLabel = (
   const { start, end } = getAnalyticsBounds(filterType, dateInput);
 
   if (filterType === "day") {
-    return format(start, "dd MMM yyyy");
+    return formatDate(start, "dd MMM yyyy");
   }
   if (filterType === "weekly") {
-    return `${format(start, "dd MMM")} - ${format(end, "dd MMM yyyy")}`;
+    return `${formatDate(start, "dd MMM")} - ${formatDate(end, "dd MMM yyyy")}`;
   }
   if (filterType === "monthly") {
-    return format(start, "MMMM yyyy");
+    return formatDate(start, "MMMM yyyy");
   }
 
   return format(start, "yyyy");

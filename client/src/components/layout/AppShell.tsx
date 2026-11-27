@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { HeartHandshake } from "lucide-react";
 import type { ReactNode } from "react";
 import { SIDEBAR_ITEMS } from "../../data/navigation";
@@ -16,8 +17,8 @@ export const AppShell = ({ children, onRefresh, refreshing }: AppShellProps) => 
           <HeartHandshake size={20} />
         </div>
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-blue-200">Taba Foundation</p>
-          <h1 className="text-lg font-semibold text-white">Donations Admin</h1>
+          <p className="text-xs uppercase tracking-[0.2em] text-blue-200">{t("Taba Foundation")}</p>
+          <h1 className="text-lg font-semibold text-white">{t("Donations Admin")}</h1>
         </div>
       </div>
 
@@ -34,7 +35,7 @@ export const AppShell = ({ children, onRefresh, refreshing }: AppShellProps) => 
             disabled={!active}
           >
             <Icon size={16} />
-            {title}
+            {t(title)}
           </button>
         ))}
       </nav>
@@ -45,15 +46,15 @@ export const AppShell = ({ children, onRefresh, refreshing }: AppShellProps) => 
         onClick={() => void onRefresh()}
         disabled={refreshing}
       >
-        {refreshing ? "Refreshing..." : "Refresh Data"}
+        {refreshing ? t("Refreshing...") : t("Refresh Data")}
       </button>
     </aside>
 
     <main className="w-full space-y-5">
       <header className="rounded-2xl border border-white/15 bg-white/8 p-5">
-        <p className="text-xs uppercase tracking-[0.18em] text-blue-200">Donation Management</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-blue-200">{t("Donation Management")}</p>
         <h2 className="mt-1 text-2xl font-bold text-white lg:text-3xl">
-          Taba Foundation Dashboard
+          {t("Taba Foundation Dashboard")}
         </h2>
       </header>
       {children}

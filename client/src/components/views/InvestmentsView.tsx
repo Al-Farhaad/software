@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Landmark, Pencil, Search, Trash2, X } from "lucide-react";
 import { AnalyticsFilterBar } from "../common/AnalyticsFilterBar";
@@ -127,7 +128,7 @@ export const InvestmentsView = ({
 
   const handleDelete = async (investment: Investment) => {
     const confirmed = window.confirm(
-      `Delete investment "${investment.nameWhereInvested}" (${formatCurrency(investment.amountInvested)})?`,
+      t("Delete investment \"{0}\" ({1})?", investment.nameWhereInvested, formatCurrency(investment.amountInvested)),
     );
     if (!confirmed) {
       return;
@@ -142,8 +143,8 @@ export const InvestmentsView = ({
   return (
     <section className="space-y-5">
       <div className="tf-page-header">
-        <h1 className="tf-page-title">Investments</h1>
-        <p className="tf-page-subtitle">Track where donation funds are invested.</p>
+        <h1 className="tf-page-title">{t("Investments")}</h1>
+        <p className="tf-page-subtitle">{t("Track where donation funds are invested.")}</p>
       </div>
 
       <article
@@ -151,7 +152,7 @@ export const InvestmentsView = ({
         style={{ backgroundColor: "#ecfdf3", borderColor: "#a7f3d0" }}
       >
         <p className="text-xs font-semibold uppercase tracking-[0.09em] text-slate-500">
-          Total Invested ({filterLabel})
+          {t("Total Invested ({0})", filterLabel)}
         </p>
         <div className="mt-2 flex items-center justify-between">
           <p className="text-3xl font-bold text-[var(--tf-navy)]">{formatCurrency(filteredTotalInvested)}</p>
@@ -159,7 +160,7 @@ export const InvestmentsView = ({
             <Landmark size={16} />
           </span>
         </div>
-        <p className="mt-2 text-xs text-slate-500">All-time invested: {formatCurrency(totalInvested)}</p>
+        <p className="mt-2 text-xs text-slate-500">{t("All-time invested:")} {formatCurrency(totalInvested)}</p>
       </article>
 
       <AnalyticsFilterBar
@@ -173,11 +174,11 @@ export const InvestmentsView = ({
       />
 
       <form className="tf-section-card grid gap-3" onSubmit={(event) => void handleSubmit(event)}>
-        <h2 className="text-base font-semibold text-[var(--tf-navy)]">Add Investment</h2>
+        <h2 className="text-base font-semibold text-[var(--tf-navy)]">{t("Add Investment")}</h2>
         <input
           className="tf-input"
           type="text"
-          placeholder="Name where invested (e.g., Mosque Construction)"
+          placeholder={t("Name where invested (e.g., Mosque Construction)")}
           required
           value={formData.nameWhereInvested}
           onChange={(event) => setFormData((prev) => ({ ...prev, nameWhereInvested: event.target.value }))}
@@ -187,7 +188,7 @@ export const InvestmentsView = ({
           type="number"
           min={1}
           step="0.01"
-          placeholder="Amount invested"
+          placeholder={t("Amount invested")}
           required
           value={formData.amountInvested || ""}
           onChange={(event) =>
@@ -196,12 +197,12 @@ export const InvestmentsView = ({
         />
         <textarea
           className="tf-input min-h-[82px] resize-y"
-          placeholder="Note (optional)"
+          placeholder={t("Note (optional)")}
           value={formData.note ?? ""}
           onChange={(event) => setFormData((prev) => ({ ...prev, note: event.target.value }))}
         />
         <button className="tf-btn-purple w-fit" type="submit" disabled={submitting}>
-          {submitting ? "Saving..." : "Save Investment"}
+          {submitting ? t("Saving...") : t("Save Investment")}
         </button>
       </form>
 
@@ -211,7 +212,7 @@ export const InvestmentsView = ({
           <input
             className="tf-input-clean"
             type="text"
-            placeholder="Search investments"
+            placeholder={t("Search investments")}
             value={search}
             onChange={(event) => {
               setCurrentPage(1);
@@ -221,8 +222,8 @@ export const InvestmentsView = ({
         </label>
       </div>
 
-      {error && <p className="text-sm text-rose-500">{error}</p>}
-      {loading && <p className="text-sm text-slate-500">Loading investments...</p>}
+      {error && <p className="text-sm text-rose-500">{t(error ?? "")}</p>}
+      {loading && <p className="text-sm text-slate-500">{t("Loading investments...")}</p>}
 
       <div className="space-y-2.5">
         {paginatedInvestments.map((investment) => (
@@ -233,10 +234,10 @@ export const InvestmentsView = ({
                   {investment.nameWhereInvested}
                 </p>
                 <p className="text-xs text-slate-500">
-                  Added on {formatDate(investment.investedAt || investment.createdAt, "dd MMM yyyy, hh:mm a")}
+                  {t("Added on")} {formatDate(investment.investedAt || investment.createdAt, "dd MMM yyyy, hh:mm a")}
                 </p>
                 {investment.note && (
-                  <p className="mt-1 text-xs text-slate-600">Note: {investment.note}</p>
+                  <p className="mt-1 text-xs text-slate-600">{t("Note:")} {investment.note}</p>
                 )}
               </div>
               <div className="shrink-0 text-right">
@@ -249,7 +250,7 @@ export const InvestmentsView = ({
                     type="button"
                     onClick={() => startEdit(investment)}
                     disabled={submitting}
-                    aria-label={`Edit ${investment.nameWhereInvested}`}
+                    aria-label={t("Edit {0}", investment.nameWhereInvested)}
                   >
                     <Pencil size={16} />
                   </button>
@@ -258,7 +259,7 @@ export const InvestmentsView = ({
                     type="button"
                     onClick={() => void handleDelete(investment)}
                     disabled={submitting}
-                    aria-label={`Delete ${investment.nameWhereInvested}`}
+                    aria-label={t("Delete {0}", investment.nameWhereInvested)}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -270,7 +271,7 @@ export const InvestmentsView = ({
 
         {!loading && !filteredInvestments.length && (
           <p className="tf-section-card text-center text-sm text-slate-500">
-            No investments found for {filterLabel}.
+            {t("No investments found for")} {filterLabel}.
           </p>
         )}
 
@@ -299,13 +300,13 @@ export const InvestmentsView = ({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-1 flex items-center justify-between">
-              <h3 className="text-base font-semibold text-[var(--tf-navy)]">Edit Investment</h3>
+              <h3 className="text-base font-semibold text-[var(--tf-navy)]">{t("Edit Investment")}</h3>
               <button
                 className="rounded-md p-1 text-slate-500 transition hover:bg-slate-100"
                 type="button"
                 onClick={cancelEdit}
                 disabled={submitting}
-                aria-label="Close edit investment form"
+                aria-label={t("Close edit investment form")}
               >
                 <X size={16} />
               </button>
@@ -348,10 +349,10 @@ export const InvestmentsView = ({
             />
             <div className="flex flex-wrap gap-2">
               <button className="tf-btn-purple" type="submit" disabled={submitting}>
-                {submitting ? "Saving..." : "Save Changes"}
+                {submitting ? t("Saving...") : t("Save Changes")}
               </button>
               <button className="tf-btn-outline" type="button" onClick={cancelEdit} disabled={submitting}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>

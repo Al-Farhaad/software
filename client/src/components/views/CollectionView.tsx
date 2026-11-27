@@ -1,3 +1,5 @@
+import { t } from "../../i18n";
+import { formatDate } from "../../utils/date";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Filter, RefreshCcw, Share2, Printer, X } from "lucide-react";
 import { PaginationControls } from "../common/PaginationControls";
@@ -136,7 +138,7 @@ export const CollectionView = ({
       setSharingReceipt(true);
       await shareDonationReceipt(createdDonation);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Could not share receipt.");
+      window.alert(t(error instanceof Error ? error.message : "Could not share receipt."));
     } finally {
       setSharingReceipt(false);
     }
@@ -150,19 +152,19 @@ export const CollectionView = ({
     try {
       await printDonationReceipt(createdDonation);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Could not print receipt.");
+      window.alert(t(error instanceof Error ? error.message : "Could not print receipt."));
     }
   };
 
   return (
     <section className="space-y-5">
       <div className="tf-page-header">
-        <h1 className="tf-page-title">Collection</h1>
-        <p className="tf-page-subtitle">Create and track donation entries.</p>
+        <h1 className="tf-page-title">{t("Collection")}</h1>
+        <p className="tf-page-subtitle">{t("Create and track donation entries.")}</p>
       </div>
 
       <button className="tf-btn-purple" type="button" onClick={openModal}>
-        Add Donation
+        {t("Add Donation")}
       </button>
 
       {showDonationModal && (
@@ -178,12 +180,12 @@ export const CollectionView = ({
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-[var(--tf-navy)]">
-                  {createdDonation ? "Donation Saved" : "Add Donation"}
+                  {createdDonation ? t("Donation Saved") : t("Add Donation")}
                 </h2>
                 <p className="text-sm text-slate-500">
                   {createdDonation
-                    ? "Receipt actions are now available."
-                    : "Fill details and submit to create a donation entry."}
+                    ? t("Receipt actions are now available.")
+                    : t("Fill details and submit to create a donation entry.")}
                 </p>
               </div>
               <button
@@ -191,7 +193,7 @@ export const CollectionView = ({
                 type="button"
                 onClick={closeModal}
                 disabled={submitting || sharingReceipt}
-                aria-label="Close donation popup"
+                aria-label={t("Close donation popup")}
               >
                 <X size={18} />
               </button>
@@ -201,9 +203,9 @@ export const CollectionView = ({
               <div className="grid gap-4">
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-6 text-center">
                   <CheckCircle2 size={64} className="text-emerald-600" />
-                  <p className="mt-3 text-lg font-semibold text-emerald-700">Donation added successfully</p>
+                  <p className="mt-3 text-lg font-semibold text-emerald-700">{t("Donation added successfully")}</p>
                   <p className="text-sm text-emerald-700/80">
-                    {createdDonation.donorName} donated {formatCurrency(createdDonation.amount)}
+                    {t("{0} donated {1}", createdDonation.donorName, formatCurrency(createdDonation.amount))}
                   </p>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-3">
@@ -213,7 +215,7 @@ export const CollectionView = ({
                     onClick={() => void handlePrintReceipt()}
                   >
                     <Printer size={16} />
-                    Print Receipt
+                    {t("Print Receipt")}
                   </button>
                   <button
                     className="tf-btn-outline justify-center"
@@ -222,10 +224,10 @@ export const CollectionView = ({
                     disabled={sharingReceipt}
                   >
                     <Share2 size={16} />
-                    {sharingReceipt ? "Sharing..." : "Share PDF"}
+                    {sharingReceipt ? t("Sharing...") : t("Share PDF")}
                   </button>
                   <button className="tf-btn-purple justify-center" type="button" onClick={closeModal}>
-                    Done
+                    {t("Done")}
                   </button>
                 </div>
               </div>
@@ -245,28 +247,28 @@ export const CollectionView = ({
 
       <article className="tf-section-card">
         <div className="mb-4 rounded-xl border border-[#dce6f5] bg-[#f7faff] p-3">
-          <h3 className="text-sm font-semibold text-[var(--tf-navy)]">Recent Donation</h3>
+          <h3 className="text-sm font-semibold text-[var(--tf-navy)]">{t("Recent Donation")}</h3>
           {recentDonation ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
               <p className="font-semibold text-[var(--tf-navy)]">{recentDonation.donorName}</p>
               <p className="text-slate-600">{formatCurrency(recentDonation.amount)}</p>
-              <p className="max-w-[180px] truncate text-slate-500">{recentDonation.campaign}</p>
+              <p className="max-w-[180px] truncate text-slate-500">{t(recentDonation.campaign)}</p>
               <p className="text-slate-500">
-                {new Date(recentDonation.donationDate).toLocaleString("en-IN")}
+                {formatDate(recentDonation.donationDate, "dd MMM yyyy, hh:mm a")}
               </p>
             </div>
           ) : (
-            <p className="mt-1.5 text-sm text-slate-500">No donations available yet.</p>
+            <p className="mt-1.5 text-sm text-slate-500">{t("No donations available yet.")}</p>
           )}
         </div>
 
         <div className="mb-3 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
-          <h2 className="text-lg font-semibold text-[var(--tf-navy)]">Donation Records</h2>
+          <h2 className="text-lg font-semibold text-[var(--tf-navy)]">{t("Donation Records")}</h2>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               className="tf-input"
               type="text"
-              placeholder="Search donor name/email"
+              placeholder={t("Search donor name/email")}
               value={filters.search ?? ""}
               onChange={(event) => {
                 setCurrentPage(1);
@@ -285,10 +287,10 @@ export const CollectionView = ({
                   });
                 }}
               >
-                <option>All campaigns</option>
+                <option value="All campaigns">{t("All campaigns")}</option>
                 {CAMPAIGN_OPTIONS.map((campaign) => (
                   <option key={campaign} value={campaign}>
-                    {campaign}
+                    {t(campaign)}
                   </option>
                 ))}
               </select>
@@ -297,7 +299,7 @@ export const CollectionView = ({
                 className="tf-btn-outline tf-collection-icon-btn"
                 type="button"
                 onClick={() => void onRefresh()}
-                aria-label="Refresh collections"
+                aria-label={t("Refresh collections")}
               >
                 <RefreshCcw size={15} />
               </button>
@@ -308,7 +310,7 @@ export const CollectionView = ({
                 }`}
                 type="button"
                 onClick={handleOpenDateFilter}
-                aria-label="Filter by date"
+                aria-label={t("Filter by date")}
               >
                 <Filter size={15} />
               </button>
@@ -319,7 +321,7 @@ export const CollectionView = ({
                 type="date"
                 value={selectedDay}
                 onChange={(event) => applyDateFilter(event.target.value)}
-                aria-label="Select collection date"
+                aria-label={t("Select collection date")}
               />
             </div>
           </div>

@@ -18,6 +18,31 @@ tfms/
 
 ## Run Locally
 
+### Local demo login (no MongoDB installation required)
+
+Start the API in one terminal:
+
+```powershell
+cd server
+npm install
+npm run dev:demo
+```
+
+Start the frontend in another terminal:
+
+```powershell
+cd client
+npm install
+npm run dev -- --host 127.0.0.1 --strictPort
+```
+
+Open http://localhost:5173 and sign in with `demo@example.com` / `Demo_2026!`.
+The first demo startup downloads MongoDB. Demo data stays in `server/.local-demo/`
+between restarts. This command uses a separate local database and does not use
+the live site's database. Stop each terminal with Ctrl+C.
+
+### Standard setup with your own MongoDB
+
 1. Configure environment files:
    - Copy `client/.env.example` to `client/.env`
    - Copy `server/.env.example` to `server/.env`

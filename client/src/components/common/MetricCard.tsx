@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { LucideIcon } from "lucide-react";
 
 type MetricVariant = "purple" | "white" | "amber";
@@ -20,7 +21,7 @@ export const MetricCard = ({
   <article className={`tf-metric-card tf-metric-${variant}`}>
     <div className="flex min-w-0 items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-xs font-semibold">{title}</p>
+        <p className="text-xs font-semibold">{t(title)}</p>
         <p className="mt-1.5 max-w-full text-[clamp(1.2rem,6.8vw,1.8125rem)] font-bold leading-none tracking-tight break-words">
           {value}
         </p>
@@ -29,6 +30,6 @@ export const MetricCard = ({
         <Icon size={17} />
       </span>
     </div>
-    <p className="mt-1.5 text-xs">{helper}</p>
+    <p className="mt-1.5 text-xs">{t(helper)}</p>
   </article>
 );

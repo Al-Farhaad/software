@@ -1,3 +1,5 @@
+import { t, useLanguage } from "../../i18n";
+import { formatDate } from "../../utils/date";
 import { useMemo, useState } from "react";
 import { addDays, eachDayOfInterval, endOfMonth, format, getMonth, startOfMonth, startOfWeek } from "date-fns";
 import {
@@ -41,6 +43,7 @@ const CAMPAIGN_COLORS = ["#0b245c", "#12397f", "#1d4694", "#11844a", "#13a455", 
 const keyFromDate = (date: Date) => format(date, "yyyy-MM-dd");
 
 export const ReportsView = ({ donations, investments, loading }: ReportsViewProps) => {
+  const language = useLanguage();
   const [activeTab, setActiveTab] = useState<ReportTab>("trend");
   const [filterType, setFilterType] = useState<AnalyticsFilterType>("monthly");
   const [selectedDate, setSelectedDate] = useState(defaultAnalyticsDate());
@@ -89,7 +92,7 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
           .reduce((sum, investment) => sum + investment.amountInvested, 0);
 
         return {
-          month: format(new Date(anchor.getFullYear(), monthIndex, 1), "MMM"),
+          month: formatDate(new Date(anchor.getFullYear(), monthIndex, 1), "MMM", language),
           donations: donationValue,
           investments: investmentValue,
           remaining: donationValue - investmentValue,
@@ -117,7 +120,7 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
         const investmentValue = investmentByDay[key] ?? 0;
 
         return {
-          month: format(day, "EEE"),
+          month: formatDate(day, "EEE", language),
           donations: donationValue,
           investments: investmentValue,
           remaining: donationValue - investmentValue,
@@ -128,7 +131,7 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
     if (filterType === "day") {
       return [
         {
-          month: format(anchor, "dd MMM"),
+          month: formatDate(anchor, "dd MMM", language),
           donations: totalDonations,
           investments: totalInvested,
           remaining: amountRemaining,
@@ -161,6 +164,7 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
       };
     });
   }, [
+    language,
     amountRemaining,
     filterType,
     filteredDonations,
@@ -181,20 +185,17 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
       .sort((a, b) => b.value - a.value);
   }, [filteredDonations]);
 
-  const fundData = useMemo(
-    () => [
-      { label: "Donations", amount: totalDonations },
-      { label: "Invested", amount: totalInvested },
-      { label: "Remaining", amount: amountRemaining },
-    ],
-    [totalDonations, totalInvested, amountRemaining],
-  );
+  const fundData = [
+      { label: t("Donations"), amount: totalDonations },
+      { label: t("Invested"), amount: totalInvested },
+      { label: t("Remaining"), amount: amountRemaining },
+    ];
 
   return (
     <section className="space-y-5">
       <div className="tf-page-header">
-        <h1 className="tf-page-title">Reports &amp; Analytics</h1>
-        <p className="tf-page-subtitle">Live graphs from donation and investment records</p>
+        <h1 className="tf-page-title">{t("Reports & Analytics")}</h1>
+        <p className="tf-page-subtitle">{t("Live graphs from donation and investment records")}</p>
       </div>
 
       <AnalyticsFilterBar
@@ -206,29 +207,29 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <MetricCard
-          title="Total Donations"
+          title={t("Total Donations")}
           value={formatCurrency(totalDonations)}
           helper={filterLabel}
           icon={ChartNoAxesColumn}
           variant="purple"
         />
         <MetricCard
-          title="Total Invested"
+          title={t("Total Invested")}
           value={formatCurrency(totalInvested)}
           helper={filterLabel}
           icon={Landmark}
           variant="amber"
         />
         <MetricCard
-          title="Amount Remaining"
+          title={t("Amount Remaining")}
           value={formatCurrency(amountRemaining)}
           helper={filterLabel}
           icon={Wallet}
         />
         <MetricCard
-          title="Total Contributors"
+          title={t("Total Contributors")}
           value={filteredContributorsCount}
-          helper={`In ${filterLabel}`}
+          helper={t("In {0}", filterLabel)}
           icon={UsersRound}
         />
       </div>
@@ -239,31 +240,31 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
           type="button"
           onClick={() => setActiveTab("trend")}
         >
-          Trend
+          {t("Trend")}
         </button>
         <button
           className={activeTab === "campaign" ? "tf-tab-strip-active" : ""}
           type="button"
           onClick={() => setActiveTab("campaign")}
         >
-          Campaigns
+          {t("Campaigns")}
         </button>
         <button
           className={activeTab === "funds" ? "tf-tab-strip-active" : ""}
           type="button"
           onClick={() => setActiveTab("funds")}
         >
-          Funds
+          {t("Funds")}
         </button>
       </div>
 
       <article className="tf-section-card">
-        {loading ? <p className="text-sm text-slate-500">Loading analytics...</p> : null}
+        {loading ? <p className="text-sm text-slate-500">{t("Loading analytics...")}</p> : null}
 
         {!loading && activeTab === "trend" && (
           <>
             <h2 className="mb-4 text-lg font-semibold text-[var(--tf-navy)]">
-              Donation vs Investment Trend ({filterLabel})
+              {t("Donation vs Investment Trend (")}{filterLabel})
             </h2>
             <div className="h-[320px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -281,9 +282,9 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
                     formatter={(value: number | string | undefined) => formatCurrency(Number(value ?? 0))}
                   />
                   <Legend />
-                  <Bar dataKey="donations" fill="#0b245c" radius={[5, 5, 0, 0]} />
-                  <Bar dataKey="investments" fill="#11844a" radius={[5, 5, 0, 0]} />
-                  <Line type="monotone" dataKey="remaining" stroke="#12397f" strokeWidth={2.5} dot={false} />
+                  <Bar name={t("Donations")} dataKey="donations" fill="#0b245c" radius={[5, 5, 0, 0]} />
+                  <Bar name={t("Investments")} dataKey="investments" fill="#11844a" radius={[5, 5, 0, 0]} />
+                  <Line name={t("Remaining")} type="monotone" dataKey="remaining" stroke="#12397f" strokeWidth={2.5} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -293,14 +294,14 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
         {!loading && activeTab === "campaign" && (
           <>
             <h2 className="mb-4 text-lg font-semibold text-[var(--tf-navy)]">
-              Campaign Contribution Split ({filterLabel})
+              {t("Campaign Contribution Split (")}{filterLabel})
             </h2>
             <div className="grid gap-4 md:grid-cols-[1fr_auto]">
               <div className="h-[320px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={campaignData}
+                      data={campaignData.map((entry) => ({ ...entry, name: t(entry.name) }))}
                       dataKey="value"
                       nameKey="name"
                       outerRadius={110}
@@ -327,14 +328,14 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
                       className="inline-block h-3 w-3 rounded-full"
                       style={{ backgroundColor: CAMPAIGN_COLORS[index % CAMPAIGN_COLORS.length] }}
                     />
-                    <span className="max-w-[180px] truncate">{entry.name}</span>
+                    <span className="max-w-[180px] truncate">{t(entry.name)}</span>
                     <span className="ml-auto font-semibold text-[var(--tf-navy)]">
                       {formatCurrency(entry.value)}
                     </span>
                   </div>
                 ))}
                 {!campaignData.length && (
-                  <p className="text-sm text-slate-500">No campaign data yet.</p>
+                  <p className="text-sm text-slate-500">{t("No campaign data yet.")}</p>
                 )}
               </div>
             </div>
@@ -344,7 +345,7 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
         {!loading && activeTab === "funds" && (
           <>
             <h2 className="mb-4 text-lg font-semibold text-[var(--tf-navy)]">
-              Fund Allocation Overview ({filterLabel})
+              {t("Fund Allocation Overview (")}{filterLabel})
             </h2>
             <div className="h-[320px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -353,7 +354,7 @@ export const ReportsView = ({ donations, investments, loading }: ReportsViewProp
                   <XAxis dataKey="label" tick={{ fill: "#606886", fontSize: 12 }} />
                   <YAxis tick={{ fill: "#606886", fontSize: 12 }} />
                   <Tooltip formatter={(value: number | string | undefined) => formatCurrency(Number(value ?? 0))} />
-                  <Bar dataKey="amount" radius={[7, 7, 0, 0]}>
+                  <Bar name={t("Amount")} dataKey="amount" radius={[7, 7, 0, 0]}>
                     <Cell fill="#0b245c" />
                     <Cell fill="#11844a" />
                     <Cell fill="#12397f" />

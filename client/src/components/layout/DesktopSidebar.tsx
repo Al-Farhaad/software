@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { APP_NAV_ITEMS } from "../../data/app-navigation";
 import type { AuthUser } from "../../types/auth";
 import type { AppTab } from "../../types/ui";
@@ -15,7 +16,7 @@ export const DesktopSidebar = ({ currentUser, activeTab, onChange }: DesktopSide
       <div>
         <p className="text-sm font-semibold text-slate-900">{currentUser.name}</p>
         <p className="text-xs text-slate-500">
-          {currentUser.role === "superadmin" ? "Super Admin" : "Sub Admin"}
+          {currentUser.role === "superadmin" ? t("Super Admin") : t("Sub Admin")}
         </p>
       </div>
     </div>
@@ -29,16 +30,16 @@ export const DesktopSidebar = ({ currentUser, activeTab, onChange }: DesktopSide
           onClick={() => onChange(id)}
         >
           <Icon size={16} />
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </button>
       ))}
     </nav>
 
     <div className="tf-side-promo">
-      <p className="text-xs uppercase tracking-[0.13em] text-white/80">Taba Foundation</p>
-      <p className="mt-2 text-sm font-semibold text-white">Track campaigns and donor impact.</p>
+      <p className="text-xs uppercase tracking-[0.13em] text-white/80">{t("Taba Foundation")}</p>
+      <p className="mt-2 text-sm font-semibold text-white">{t("Track campaigns and donor impact.")}</p>
       <button className="mt-4 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0b245c]">
-        Invite Team
+        {t("Invite Team")}
       </button>
     </div>
   </aside>

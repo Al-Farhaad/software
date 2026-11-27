@@ -1,3 +1,5 @@
+import { t, formatMessage } from "../../i18n";
+import { formatDate } from "../../utils/date";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { CircleAlert, Download, Shield, Trash2, Upload, UserPlus } from "lucide-react";
 import {
@@ -106,7 +108,7 @@ const normalizeImportTypeFromHeaders = (headers: string[]): ImportType | null =>
   return null;
 };
 
-const formatRole = (role: AuthUser["role"]) => (role === "superadmin" ? "Super Admin" : "Sub Admin");
+const formatRole = (role: AuthUser["role"]) => (role === "superadmin" ? t("Super Admin") : t("Sub Admin"));
 
 const readFileAsDataUrl = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -116,9 +118,9 @@ const readFileAsDataUrl = (file: File) =>
         resolve(reader.result);
         return;
       }
-      reject(new Error("Could not read selected image."));
+      reject(new Error(formatMessage("Could not read selected image.")));
     };
-    reader.onerror = () => reject(new Error("Could not read selected image."));
+    reader.onerror = () => reject(new Error(formatMessage("Could not read selected image.")));
     reader.readAsDataURL(file);
   });
 
@@ -186,7 +188,7 @@ export const SettingsView = ({
       setSubAdmins(users);
     } catch (error) {
       setAdminMessageType("error");
-      setAdminMessage(error instanceof Error ? error.message : "Failed to load sub-admins.");
+      setAdminMessage(error instanceof Error ? error.message : formatMessage("Failed to load sub-admins."));
     } finally {
       setLoadingSubAdmins(false);
     }
@@ -204,12 +206,12 @@ export const SettingsView = ({
   const handleCreateSubAdmin = async () => {
     if (!subAdminName.trim() || !subAdminEmail.trim() || !subAdminPassword.trim()) {
       setAdminMessageType("error");
-      setAdminMessage("Name, email and password are required.");
+      setAdminMessage(formatMessage("Name, email and password are required."));
       return;
     }
     if (subAdminPassword.trim().length < 6) {
       setAdminMessageType("error");
-      setAdminMessage("Password must be at least 6 characters.");
+      setAdminMessage(formatMessage("Password must be at least 6 characters."));
       return;
     }
 
@@ -226,19 +228,19 @@ export const SettingsView = ({
       setSubAdminPassword("");
       setAdminMessageType("success");
       setAdminMessage(
-        `Sub-admin created: ${created.name} (${created.email}). Share these credentials securely.`,
+        formatMessage("Sub-admin created: {0} ({1}). Share these credentials securely.", created.name, created.email),
       );
       await loadSubAdmins();
     } catch (error) {
       setAdminMessageType("error");
-      setAdminMessage(error instanceof Error ? error.message : "Failed to create sub-admin.");
+      setAdminMessage(error instanceof Error ? error.message : formatMessage("Failed to create sub-admin."));
     } finally {
       setCreatingSubAdmin(false);
     }
   };
 
   const handleDeleteSubAdmin = async (subAdmin: AuthUser) => {
-    const confirmed = window.confirm(`Do you want to delete "${subAdmin.name}" sub admin?..`);
+    const confirmed = window.confirm(t("Do you want to delete \"{0}\" sub admin?..", subAdmin.name));
     if (!confirmed) {
       return;
     }
@@ -248,11 +250,11 @@ export const SettingsView = ({
       setAdminMessage(null);
       await adminApi.deleteSubAdmin(subAdmin.id);
       setAdminMessageType("success");
-      setAdminMessage(`Sub-admin deleted: ${subAdmin.name}.`);
+      setAdminMessage(formatMessage("Sub-admin deleted: {0}.", subAdmin.name));
       await loadSubAdmins();
     } catch (error) {
       setAdminMessageType("error");
-      setAdminMessage(error instanceof Error ? error.message : "Failed to delete sub-admin.");
+      setAdminMessage(error instanceof Error ? error.message : formatMessage("Failed to delete sub-admin."));
     } finally {
       setDeletingSubAdminId(null);
     }
@@ -280,10 +282,10 @@ export const SettingsView = ({
       setSignatureMessage(null);
 
       if (!selectedFile.type.startsWith("image/")) {
-        throw new Error("Please select an image file.");
+        throw new Error(formatMessage("Please select an image file."));
       }
       if (selectedFile.size > MAX_SIGNATURE_SIZE_BYTES) {
-        throw new Error("Signature image must be 2MB or smaller.");
+        throw new Error(formatMessage("Signature image must be 2MB or smaller."));
       }
 
       const signatureDataUrl = await readFileAsDataUrl(selectedFile);
@@ -291,10 +293,10 @@ export const SettingsView = ({
       setSignaturePreview(updatedUser.signatureDataUrl ?? "");
       updateStoredSessionUser(updatedUser);
       setSignatureMessageType("success");
-      setSignatureMessage("Signature uploaded. New receipts will use this receiver signature.");
+      setSignatureMessage(formatMessage("Signature uploaded. New receipts will use this receiver signature."));
     } catch (error) {
       setSignatureMessageType("error");
-      setSignatureMessage(error instanceof Error ? error.message : "Failed to upload signature.");
+      setSignatureMessage(error instanceof Error ? error.message : formatMessage("Failed to upload signature."));
     } finally {
       setUpdatingSignature(false);
       if (signatureInputRef.current) {
@@ -311,10 +313,10 @@ export const SettingsView = ({
       setSignaturePreview(updatedUser.signatureDataUrl ?? "");
       updateStoredSessionUser(updatedUser);
       setSignatureMessageType("success");
-      setSignatureMessage("Signature removed. Receipts will use the default signature image.");
+      setSignatureMessage(formatMessage("Signature removed. Receipts will use the default signature image."));
     } catch (error) {
       setSignatureMessageType("error");
-      setSignatureMessage(error instanceof Error ? error.message : "Failed to remove signature.");
+      setSignatureMessage(error instanceof Error ? error.message : formatMessage("Failed to remove signature."));
     } finally {
       setUpdatingSignature(false);
     }
@@ -327,7 +329,7 @@ export const SettingsView = ({
         : undefined;
 
       return [
-        contributor?.contributorId || "N/A",
+        contributor?.contributorId || t("N/A"),
         contributor?.name || donation.donorName,
         contributor?.phoneNo || donation.donorPhone || "",
         contributor?.email || donation.donorEmail || "",
@@ -357,7 +359,7 @@ export const SettingsView = ({
       rows,
     );
     setDataMessageType("success");
-    setDataMessage(`Donations exported successfully for ${filterLabel}.`);
+    setDataMessage(formatMessage("Donations exported successfully for {0}.", filterLabel));
   };
 
   const handleExportInvestments = () => {
@@ -374,18 +376,18 @@ export const SettingsView = ({
       rows,
     );
     setDataMessageType("success");
-    setDataMessage(`Investments exported successfully for ${filterLabel}.`);
+    setDataMessage(formatMessage("Investments exported successfully for {0}.", filterLabel));
   };
 
   const handleDeleteAllData = async () => {
     if (!isSuperAdmin) {
       setDataMessageType("error");
-      setDataMessage("Only super admin can delete all data.");
+      setDataMessage(formatMessage("Only super admin can delete all data."));
       return;
     }
 
     const confirmed = window.confirm(
-      "Delete all contributors, donations, and investments? This action cannot be undone.",
+      t("Delete all contributors, donations, and investments? This action cannot be undone."),
     );
     if (!confirmed) {
       return;
@@ -398,11 +400,11 @@ export const SettingsView = ({
       await onRefreshAll();
       setDataMessageType("success");
       setDataMessage(
-        `All data deleted. Donations: ${deleted.donationsDeleted}, Investments: ${deleted.investmentsDeleted}, Contributors: ${deleted.contributorsDeleted}.`,
+        formatMessage("All data deleted. Donations: {0}, Investments: {1}, Contributors: {2}.", deleted.donationsDeleted, deleted.investmentsDeleted, deleted.contributorsDeleted),
       );
     } catch (error) {
       setDataMessageType("error");
-      setDataMessage(error instanceof Error ? error.message : "Failed to delete all data.");
+      setDataMessage(error instanceof Error ? error.message : formatMessage("Failed to delete all data."));
     } finally {
       setDeletingData(false);
     }
@@ -410,7 +412,7 @@ export const SettingsView = ({
 
   const importFromJson = async (payload: unknown) => {
     if (!payload || typeof payload !== "object") {
-      throw new Error("Invalid JSON format.");
+      throw new Error(formatMessage("Invalid JSON format."));
     }
 
     let imported = 0;
@@ -474,12 +476,12 @@ export const SettingsView = ({
 
   const importFromCsvRows = async (rows: Array<Record<string, string>>) => {
     if (!rows.length) {
-      throw new Error("CSV file is empty.");
+      throw new Error(formatMessage("CSV file is empty."));
     }
 
     const importType = normalizeImportTypeFromHeaders(Object.keys(rows[0]));
     if (!importType) {
-      throw new Error("Unknown CSV format. Use exported donation/investment/contributor CSV.");
+      throw new Error(formatMessage("Unknown CSV format. Use exported donation/investment/contributor CSV."));
     }
 
     let imported = 0;
@@ -555,15 +557,15 @@ export const SettingsView = ({
       } else if (fileName.endsWith(".csv") || fileName.endsWith(".xls")) {
         importedCount = await importFromCsvRows(parseCsv(content));
       } else {
-        throw new Error("Only .json, .csv or .xls files are supported for import.");
+        throw new Error(formatMessage("Only .json, .csv or .xls files are supported for import."));
       }
 
       await onRefreshAll();
       setDataMessageType("success");
-      setDataMessage(`Import completed. ${importedCount} record(s) imported.`);
+      setDataMessage(formatMessage("Import completed. {0} record(s) imported.", importedCount));
     } catch (error) {
       setDataMessageType("error");
-      setDataMessage(error instanceof Error ? error.message : "Failed to import data.");
+      setDataMessage(error instanceof Error ? error.message : formatMessage("Failed to import data."));
     } finally {
       setImporting(false);
       if (fileInputRef.current) {
@@ -575,26 +577,26 @@ export const SettingsView = ({
   return (
     <section className="space-y-5">
       <div className="tf-page-header">
-        <h1 className="tf-page-title">Settings</h1>
-        <p className="tf-page-subtitle">Manage application preferences and configurations</p>
+        <h1 className="tf-page-title">{t("Settings")}</h1>
+        <p className="tf-page-subtitle">{t("Manage application preferences and configurations")}</p>
       </div>
 
       <article className="tf-section-card">
         <h2 className="mb-1.5 flex items-center gap-2 text-xl font-bold leading-none text-[var(--tf-navy)]">
           <Shield size={18} />
-          Account
+          {t("Account")}
         </h2>
-        <p className="mb-4 text-sm text-slate-500">Authenticated profile details</p>
+        <p className="mb-4 text-sm text-slate-500">{t("Authenticated profile details")}</p>
 
         <div className="grid gap-2 text-sm">
           <p>
-            <span className="font-semibold text-slate-700">Name:</span> {currentUser.name}
+            <span className="font-semibold text-slate-700">{t("Name:")}</span> {currentUser.name}
           </p>
           <p>
-            <span className="font-semibold text-slate-700">Email:</span> {currentUser.email}
+            <span className="font-semibold text-slate-700">{t("Email:")}</span> {currentUser.email}
           </p>
           <p>
-            <span className="font-semibold text-slate-700">Role:</span> {formatRole(currentUser.role)}
+            <span className="font-semibold text-slate-700">{t("Role:")}</span> {formatRole(currentUser.role)}
           </p>
         </div>
       </article>
@@ -602,11 +604,10 @@ export const SettingsView = ({
       <article className="tf-section-card">
         <h2 className="mb-1.5 flex items-center gap-2 text-xl font-bold leading-none text-[var(--tf-navy)]">
           <Upload size={18} />
-          Receipt Signature
+          {t("Receipt Signature")}
         </h2>
         <p className="mb-4 text-sm text-slate-500">
-          Upload your receiver signature. When you create a donation receipt, this signature appears in
-          the receiver signature section.
+          {t("Upload your receiver signature. When you create a donation receipt, this signature appears in the receiver signature section.")}
         </p>
 
         <div className="flex flex-wrap gap-2.5">
@@ -617,7 +618,7 @@ export const SettingsView = ({
             disabled={updatingSignature}
           >
             <Upload size={14} />
-            {updatingSignature ? "Saving..." : "Upload Signature"}
+            {updatingSignature ? t("Saving...") : t("Upload Signature")}
           </button>
           <input
             ref={signatureInputRef}
@@ -634,24 +635,24 @@ export const SettingsView = ({
               disabled={updatingSignature}
             >
               <Trash2 size={14} />
-              Remove Signature
+              {t("Remove Signature")}
             </button>
           )}
         </div>
 
-        <p className="mt-2 text-xs text-slate-500">Supported: PNG, JPG, WEBP, SVG. Max size: 2MB.</p>
+        <p className="mt-2 text-xs text-slate-500">{t("Supported: PNG, JPG, WEBP, SVG. Max size: 2MB.")}</p>
 
         {signaturePreview ? (
           <div className="mt-4 rounded-xl border border-[var(--tf-border)] bg-white p-3">
-            <p className="mb-2 text-sm font-semibold text-slate-700">Current Signature Preview</p>
+            <p className="mb-2 text-sm font-semibold text-slate-700">{t("Current Signature Preview")}</p>
             <img
               src={signaturePreview}
-              alt="Current receiver signature"
+              alt={t("Current receiver signature")}
               className="h-20 max-w-full object-contain"
             />
           </div>
         ) : (
-          <p className="mt-3 text-sm text-slate-500">No custom signature uploaded yet.</p>
+          <p className="mt-3 text-sm text-slate-500">{t("No custom signature uploaded yet.")}</p>
         )}
 
         {signatureMessage && (
@@ -660,7 +661,7 @@ export const SettingsView = ({
               signatureMessageType === "success" ? "text-emerald-600" : "text-rose-600"
             }`}
           >
-            {signatureMessage}
+            {t(signatureMessage ?? "")}
           </p>
         )}
       </article>
@@ -669,15 +670,15 @@ export const SettingsView = ({
         <article className="tf-section-card">
           <h2 className="mb-1.5 flex items-center gap-2 text-xl font-bold leading-none text-[var(--tf-navy)]">
             <UserPlus size={18} />
-            Sub Admin Management
+            {t("Sub Admin Management")}
           </h2>
           <p className="mb-4 text-sm text-slate-500">
-            Create sub-admin credentials and share them securely.
+            {t("Create sub-admin credentials and share them securely.")}
           </p>
 
           <div className="grid gap-3">
             <label className="grid gap-1 text-sm text-[var(--tf-navy)]">
-              Name
+              {t("Name")}
               <input
                 className="tf-input"
                 type="text"
@@ -687,7 +688,7 @@ export const SettingsView = ({
               />
             </label>
             <label className="grid gap-1 text-sm text-[var(--tf-navy)]">
-              Email
+              {t("Email")}
               <input
                 className="tf-input"
                 type="email"
@@ -697,7 +698,7 @@ export const SettingsView = ({
               />
             </label>
             <label className="grid gap-1 text-sm text-[var(--tf-navy)]">
-              Password
+              {t("Password")}
               <input
                 className="tf-input"
                 type="password"
@@ -713,29 +714,29 @@ export const SettingsView = ({
               onClick={() => void handleCreateSubAdmin()}
               disabled={creatingSubAdmin || loadingSubAdmins || deletingSubAdminId !== null}
             >
-              {creatingSubAdmin ? "Creating..." : "Create Sub Admin"}
+              {creatingSubAdmin ? t("Creating...") : t("Create Sub Admin")}
             </button>
           </div>
 
           {adminMessage && (
             <p className={`mt-3 text-sm ${adminMessageType === "success" ? "text-emerald-600" : "text-rose-600"}`}>
-              {adminMessage}
+              {t(adminMessage ?? "")}
             </p>
           )}
 
           <div className="mt-5">
-            <h3 className="text-sm font-semibold text-slate-700">Existing Sub Admins</h3>
+            <h3 className="text-sm font-semibold text-slate-700">{t("Existing Sub Admins")}</h3>
             {loadingSubAdmins ? (
-              <p className="mt-2 text-sm text-slate-500">Loading sub-admins...</p>
+              <p className="mt-2 text-sm text-slate-500">{t("Loading sub-admins...")}</p>
             ) : subAdmins.length ? (
               <div className="mt-2 overflow-x-auto rounded-lg border border-[var(--tf-border)]">
                 <table className="min-w-full divide-y divide-[var(--tf-border)] text-sm">
                   <thead className="bg-slate-50">
                     <tr>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600">Name</th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600">Email</th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600">Created</th>
-                      <th className="px-3 py-2 text-left font-semibold text-slate-600">Action</th>
+                      <th className="px-3 py-2 text-left font-semibold text-slate-600">{t("Name")}</th>
+                      <th className="px-3 py-2 text-left font-semibold text-slate-600">{t("Email")}</th>
+                      <th className="px-3 py-2 text-left font-semibold text-slate-600">{t("Created")}</th>
+                      <th className="px-3 py-2 text-left font-semibold text-slate-600">{t("Action")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--tf-border)] bg-white">
@@ -744,7 +745,7 @@ export const SettingsView = ({
                         <td className="px-3 py-2 text-slate-700">{subAdmin.name}</td>
                         <td className="px-3 py-2 text-slate-700">{subAdmin.email}</td>
                         <td className="px-3 py-2 text-slate-500">
-                          {subAdmin.createdAt ? new Date(subAdmin.createdAt).toLocaleString() : "N/A"}
+                          {subAdmin.createdAt ? formatDate(subAdmin.createdAt, "dd MMM yyyy, hh:mm a") : t("N/A")}
                         </td>
                         <td className="px-3 py-2">
                           <button
@@ -752,8 +753,8 @@ export const SettingsView = ({
                             type="button"
                             onClick={() => void handleDeleteSubAdmin(subAdmin)}
                             disabled={deletingSubAdminId !== null || creatingSubAdmin || loadingSubAdmins}
-                            aria-label={`Delete ${subAdmin.name}`}
-                            title={`Delete ${subAdmin.name}`}
+                            aria-label={t("Delete {0}", subAdmin.name)}
+                            title={t("Delete {0}", subAdmin.name)}
                           >
                             <Trash2 size={14} />
                           </button>
@@ -764,7 +765,7 @@ export const SettingsView = ({
                 </table>
               </div>
             ) : (
-              <p className="mt-2 text-sm text-slate-500">No sub-admins found.</p>
+              <p className="mt-2 text-sm text-slate-500">{t("No sub-admins found.")}</p>
             )}
           </div>
         </article>
@@ -773,9 +774,9 @@ export const SettingsView = ({
       <article className="tf-section-card">
         <h2 className="mb-1.5 flex items-center gap-2 text-xl font-bold leading-none text-[var(--tf-navy)]">
           <CircleAlert size={18} />
-          Data Management
+          {t("Data Management")}
         </h2>
-        <p className="mb-4 text-sm text-slate-500">Export, import or delete data</p>
+        <p className="mb-4 text-sm text-slate-500">{t("Export, import or delete data")}</p>
 
         <div className="mb-3">
           <AnalyticsFilterBar
@@ -789,11 +790,11 @@ export const SettingsView = ({
         <div className="flex flex-wrap gap-2.5">
           <button className="tf-btn-outline" type="button" onClick={handleExportDonations}>
             <Download size={14} />
-            Export Donations
+            {t("Export Donations")}
           </button>
           <button className="tf-btn-outline" type="button" onClick={handleExportInvestments}>
             <Download size={14} />
-            Export Investments
+            {t("Export Investments")}
           </button>
           <button
             className="tf-btn-outline"
@@ -802,7 +803,7 @@ export const SettingsView = ({
             disabled={importing || deletingData}
           >
             <Upload size={14} />
-            {importing ? "Importing..." : "Import Data"}
+            {importing ? t("Importing...") : t("Import Data")}
           </button>
           <input
             ref={fileInputRef}
@@ -822,11 +823,11 @@ export const SettingsView = ({
               disabled={importing || deletingData}
             >
               <Trash2 size={14} />
-              {deletingData ? "Deleting..." : "Delete All Data"}
+              {deletingData ? t("Deleting...") : t("Delete All Data")}
             </button>
           </div>
         ) : (
-          <p className="mt-4 text-sm text-slate-500">Delete all data is available only to super admin.</p>
+          <p className="mt-4 text-sm text-slate-500">{t("Delete all data is available only to super admin.")}</p>
         )}
 
         {dataMessage && (
@@ -835,7 +836,7 @@ export const SettingsView = ({
               dataMessageType === "success" ? "text-emerald-600" : "text-rose-600"
             }`}
           >
-            {dataMessage}
+            {t(dataMessage ?? "")}
           </p>
         )}
       </article>

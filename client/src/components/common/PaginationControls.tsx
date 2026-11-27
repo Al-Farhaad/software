@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 interface PaginationControlsProps {
   currentPage: number;
   totalPages: number;
@@ -23,7 +24,7 @@ export const PaginationControls = ({
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--tf-border)] bg-white px-3 py-2">
       <p className="text-xs text-slate-500">
-        Showing {firstItem}-{lastItem} of {totalItems}
+        {t("Showing {0}-{1} of {2}", firstItem, lastItem, totalItems)}
       </p>
       <div className="flex items-center gap-2">
         <button
@@ -32,10 +33,10 @@ export const PaginationControls = ({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
         >
-          Previous
+          {t("Previous")}
         </button>
         <p className="text-xs font-semibold text-[var(--tf-navy)]">
-          Page {currentPage} / {totalPages}
+          {t("Page {0} / {1}", currentPage, totalPages)}
         </p>
         <button
           className="tf-btn-outline px-3 py-1.5 text-xs"
@@ -43,7 +44,7 @@ export const PaginationControls = ({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
         >
-          Next
+          {t("Next")}
         </button>
       </div>
     </div>

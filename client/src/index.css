@@ -2,6 +2,51 @@
 @import "@fontsource/dm-sans/400.css";
 @import "@fontsource/dm-sans/500.css";
 @import "@fontsource/dm-sans/700.css";
+@import "@fontsource/noto-nastaliq-urdu/400.css";
+@import "@fontsource/noto-nastaliq-urdu/500.css";
+@import "@fontsource/noto-nastaliq-urdu/700.css";
+
+.tf-language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  border: 1px solid var(--tf-border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  color: var(--tf-navy);
+  background: white;
+}
+
+.tf-language-switcher select {
+  max-width: 90px;
+  min-height: 22px;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+html[lang="ur"] body {
+  font-family: "Noto Nastaliq Urdu", "DM Sans", "Segoe UI", sans-serif;
+  line-height: 2.2;
+}
+
+html[lang="ur"] :is(p, label, button, input, select, textarea, td, th) { line-height: 2.2; }
+html[lang="ur"] :is(h1, h2, h3) { line-height: 2.2; }
+html[lang="ur"] .tf-language-switcher { font-family: "Noto Nastaliq Urdu", "DM Sans", sans-serif; }
+html[lang="ur"] :is(.tracking-\[0\.12em\], .tracking-\[0\.09em\], .tracking-\[0\.08em\]) { letter-spacing: normal; }
+html[dir="rtl"] .text-left { text-align: right; }
+html[dir="rtl"] .text-right { text-align: left; }
+html[dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .lucide-arrow-right { transform: scaleX(-1); }
+html[dir="rtl"] input:is([type="email"], [type="tel"], [type="number"], [type="date"], [type="datetime-local"]) {
+  direction: ltr;
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  header.tf-topbar { height: auto; min-height: 76px; flex-wrap: wrap; gap: 8px; padding-block: 10px; }
+}
 
 :root {
   --tf-navy: #07183f;

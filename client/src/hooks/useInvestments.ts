@@ -1,3 +1,4 @@
+import { formatMessage } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { investmentApi } from "../services/api";
 import type { Investment, InvestmentInput } from "../types/investment";
@@ -26,7 +27,7 @@ export const useInvestments = () => {
       }
     } catch (requestError) {
       if (requestId === requestIdRef.current) {
-        setError(requestError instanceof Error ? requestError.message : "Failed to load investments.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Failed to load investments."));
       }
     } finally {
       if (requestId === requestIdRef.current) {
@@ -43,7 +44,7 @@ export const useInvestments = () => {
         await investmentApi.createInvestment(payload);
         await refreshInvestments();
       } catch (requestError) {
-        setError(requestError instanceof Error ? requestError.message : "Could not add investment.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Could not add investment."));
         throw requestError;
       } finally {
         setSubmitting(false);
@@ -60,7 +61,7 @@ export const useInvestments = () => {
         await investmentApi.updateInvestment(id, payload);
         await refreshInvestments();
       } catch (requestError) {
-        setError(requestError instanceof Error ? requestError.message : "Could not update investment.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Could not update investment."));
         throw requestError;
       } finally {
         setSubmitting(false);
@@ -77,7 +78,7 @@ export const useInvestments = () => {
         await investmentApi.deleteInvestment(id);
         await refreshInvestments();
       } catch (requestError) {
-        setError(requestError instanceof Error ? requestError.message : "Could not delete investment.");
+        setError(requestError instanceof Error ? requestError.message : formatMessage("Could not delete investment."));
         throw requestError;
       } finally {
         setSubmitting(false);

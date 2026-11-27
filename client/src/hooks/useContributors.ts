@@ -1,3 +1,4 @@
+import { formatMessage } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contributorApi } from "../services/api";
 import type { Contributor, ContributorInput } from "../types/contributor";
@@ -25,7 +26,7 @@ export const useContributors = () => {
     } catch (requestError) {
       if (requestId === requestIdRef.current) {
         setError(
-          requestError instanceof Error ? requestError.message : "Failed to load contributors.",
+          requestError instanceof Error ? requestError.message : formatMessage("Failed to load contributors."),
         );
       }
     } finally {
@@ -44,7 +45,7 @@ export const useContributors = () => {
         await refreshContributors();
       } catch (requestError) {
         setError(
-          requestError instanceof Error ? requestError.message : "Could not create contributor.",
+          requestError instanceof Error ? requestError.message : formatMessage("Could not create contributor."),
         );
         throw requestError;
       } finally {
@@ -63,7 +64,7 @@ export const useContributors = () => {
         await refreshContributors();
       } catch (requestError) {
         setError(
-          requestError instanceof Error ? requestError.message : "Could not update contributor.",
+          requestError instanceof Error ? requestError.message : formatMessage("Could not update contributor."),
         );
         throw requestError;
       } finally {
@@ -82,7 +83,7 @@ export const useContributors = () => {
         await refreshContributors();
       } catch (requestError) {
         setError(
-          requestError instanceof Error ? requestError.message : "Could not delete contributor.",
+          requestError instanceof Error ? requestError.message : formatMessage("Could not delete contributor."),
         );
         throw requestError;
       } finally {

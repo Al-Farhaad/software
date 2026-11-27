@@ -1,3 +1,4 @@
+import { t, formatMessage } from "../../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ContactRound,
@@ -78,15 +79,15 @@ const ContributorModal = ({
     >
       <div className="mb-1 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-[var(--tf-navy)]">{title}</h2>
-          {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+          <h2 className="text-base font-semibold text-[var(--tf-navy)]">{t(title)}</h2>
+          {subtitle && <p className="text-xs text-slate-500">{t(subtitle)}</p>}
         </div>
         <button
           className="rounded-md p-1 text-slate-500 transition hover:bg-slate-100"
           type="button"
           onClick={onClose}
           disabled={submitting}
-          aria-label={`Close ${title}`}
+          aria-label={t("Close {0}", title)}
         >
           <X size={16} />
         </button>
@@ -94,7 +95,7 @@ const ContributorModal = ({
       <input
         className="tf-input"
         type="text"
-        placeholder="Name"
+        placeholder={t("Name")}
         required
         minLength={2}
         maxLength={120}
@@ -104,7 +105,7 @@ const ContributorModal = ({
       <input
         className="tf-input"
         type="text"
-        placeholder="Phone No. (Optional)"
+        placeholder={t("Phone No. (Optional)")}
         minLength={7}
         maxLength={20}
         value={formData.phoneNo ?? ""}
@@ -113,25 +114,25 @@ const ContributorModal = ({
       <input
         className="tf-input"
         type="email"
-        placeholder="Email (Optional)"
+        placeholder={t("Email (Optional)")}
         value={formData.email ?? ""}
         onChange={(event) => onChange("email", event.target.value)}
       />
       <textarea
         className="tf-input min-h-[86px] resize-y"
-        placeholder="Address (Optional)"
+        placeholder={t("Address (Optional)")}
         minLength={3}
         maxLength={250}
         value={formData.address ?? ""}
         onChange={(event) => onChange("address", event.target.value)}
       />
-      {error && <p className="text-sm text-rose-500">{error}</p>}
+      {error && <p className="text-sm text-rose-500">{t(error ?? "")}</p>}
       <div className="flex flex-wrap gap-2">
         <button className="tf-btn-purple" type="submit" disabled={submitting}>
-          {submitting ? "Saving..." : submitLabel}
+          {submitting ? t("Saving...") : submitLabel}
         </button>
         <button className="tf-btn-outline" type="button" onClick={onClose} disabled={submitting}>
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </form>
@@ -217,7 +218,7 @@ export const ContributorsView = ({
       address: (formData.address ?? "").trim(),
     };
     if (!nextPayload.name) {
-      setFormError("Name is required.");
+      setFormError(formatMessage("Name is required."));
       return;
     }
     setFormError(null);
@@ -260,7 +261,7 @@ export const ContributorsView = ({
       address: (editFormData.address ?? "").trim(),
     };
     if (!nextPayload.name) {
-      setFormError("Name is required.");
+      setFormError(formatMessage("Name is required."));
       return;
     }
     setFormError(null);
@@ -272,7 +273,7 @@ export const ContributorsView = ({
 
   const handleDelete = async (contributor: Contributor) => {
     const confirmed = window.confirm(
-      `Delete contributor ${contributor.name} (${contributor.contributorId})?`,
+      t("Delete contributor {0} ({1})?", contributor.name, contributor.contributorId),
     );
     if (!confirmed) {
       return;
@@ -329,9 +330,9 @@ export const ContributorsView = ({
   return (
     <section className="space-y-5">
       <div className="tf-page-header">
-        <h1 className="tf-page-title">Contributors</h1>
+        <h1 className="tf-page-title">{t("Contributors")}</h1>
         <p className="tf-page-subtitle">
-          Manage {filteredContributors.length} registered contributors
+          {t("Manage {0} registered contributors", filteredContributors.length)}
         </p>
       </div>
 
@@ -345,7 +346,7 @@ export const ContributorsView = ({
         }}
       >
         <UserPlus size={16} />
-        Add Contributor
+        {t("Add Contributor")}
       </button>
 
       <div className="space-y-2.5">
@@ -354,7 +355,7 @@ export const ContributorsView = ({
           <input
             className="tf-input-clean"
             type="text"
-            placeholder="Search by name, mobile, or box ID..."
+            placeholder={t("Search by name, mobile, or box ID...")}
             value={search}
             onChange={(event) => {
               setCurrentPage(1);
@@ -364,10 +365,10 @@ export const ContributorsView = ({
         </label>
       </div>
 
-      {error && <p className="text-sm text-rose-500">{error}</p>}
+      {error && <p className="text-sm text-rose-500">{t(error ?? "")}</p>}
 
       <div className="space-y-3">
-        {loading && <p className="text-sm text-slate-500">Loading contributors...</p>}
+        {loading && <p className="text-sm text-slate-500">{t("Loading contributors...")}</p>}
 
         {paginatedContributors.map((contributor) => (
           <article className="tf-contributor-card" key={contributor._id}>
@@ -377,12 +378,12 @@ export const ContributorsView = ({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="truncate text-base font-semibold text-[var(--tf-navy)]">{contributor.name}</p>
-                    <span className="tf-status-pill tf-status-active">Active</span>
+                    <span className="tf-status-pill tf-status-active">{t("Active")}</span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <Phone size={13} />
-                      {contributor.phoneNo || "N/A"}
+                      {contributor.phoneNo || t("N/A")}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <ContactRound size={13} />
@@ -390,11 +391,11 @@ export const ContributorsView = ({
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Mail size={13} />
-                      {contributor.email || "N/A"}
+                      {contributor.email || t("N/A")}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <MapPinHouse size={13} />
-                      <span className="break-words">{contributor.address || "N/A"}</span>
+                      <span className="break-words">{contributor.address || t("N/A")}</span>
                     </span>
                   </div>
                 </div>
@@ -406,7 +407,7 @@ export const ContributorsView = ({
                   type="button"
                   onClick={() => startEdit(contributor)}
                   disabled={submitting}
-                  aria-label={`Edit ${contributor.name}`}
+                  aria-label={t("Edit {0}", contributor.name)}
                 >
                   <Pencil size={16} />
                 </button>
@@ -415,7 +416,7 @@ export const ContributorsView = ({
                   type="button"
                   onClick={() => void handleDelete(contributor)}
                   disabled={submitting}
-                  aria-label={`Delete ${contributor.name}`}
+                  aria-label={t("Delete {0}", contributor.name)}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -424,11 +425,11 @@ export const ContributorsView = ({
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold tracking-[0.08em] text-[var(--tf-navy-soft)]">
-                ID: {contributor.contributorId}
+                {t("ID:")} {contributor.contributorId}
               </p>
               <div className="flex items-center gap-2">
                 <p className="text-xs text-slate-500">
-                  Added: {formatDate(contributor.createdAt, "dd MMM yyyy")}
+                  {t("Added:")} {formatDate(contributor.createdAt, "dd MMM yyyy")}
                 </p>
                 <button
                   className="inline-grid h-8 w-8 place-items-center rounded-lg border border-[#d3ddec] text-slate-600 transition hover:bg-[#eef4fb]"
@@ -437,7 +438,7 @@ export const ContributorsView = ({
                     setDonationStatsPage(1);
                     setDonationStatsContributor(contributor);
                   }}
-                  aria-label={`Show donations for ${contributor.name}`}
+                  aria-label={t("Show donations for {0}", contributor.name)}
                 >
                   <Eye size={14} />
                 </button>
@@ -447,7 +448,7 @@ export const ContributorsView = ({
         ))}
 
         {!loading && !filteredContributors.length && (
-          <p className="tf-section-card text-center text-sm text-slate-500">No contributors found.</p>
+          <p className="tf-section-card text-center text-sm text-slate-500">{t("No contributors found.")}</p>
         )}
 
         <PaginationControls
@@ -461,8 +462,8 @@ export const ContributorsView = ({
 
       {showAddModal && (
         <ContributorModal
-          title="Add Contributor"
-          submitLabel="Save Contributor"
+          title={t("Add Contributor")}
+          submitLabel={t("Save Contributor")}
           formData={formData}
           error={formError}
           submitting={submitting}
@@ -477,9 +478,9 @@ export const ContributorsView = ({
 
       {editingContributorId && (
         <ContributorModal
-          title="Edit Contributor"
-          subtitle={`Contributor ID: ${editingContributorCode}`}
-          submitLabel="Save Changes"
+          title={t("Edit Contributor")}
+          subtitle={t("Contributor ID: {0}", editingContributorCode)}
+          submitLabel={t("Save Changes")}
           formData={editFormData}
           error={formError}
           submitting={submitting}
@@ -505,7 +506,7 @@ export const ContributorsView = ({
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-[var(--tf-navy)]">
-                  {donationStatsContributor.name} - Donations
+                  {donationStatsContributor.name} {t("- Donations")}
                 </h2>
                 <p className="text-sm text-slate-500">{donationStatsContributor.contributorId}</p>
               </div>
@@ -516,7 +517,7 @@ export const ContributorsView = ({
                   setDonationStatsContributor(null);
                   setDonationStatsPage(1);
                 }}
-                aria-label="Close donation stats"
+                aria-label={t("Close donation stats")}
               >
                 <X size={16} />
               </button>
@@ -525,7 +526,7 @@ export const ContributorsView = ({
             <div className="mb-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-[#dce6f5] bg-[#f7faff] p-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  Times Donated
+                  {t("Times Donated")}
                 </p>
                 <p className="mt-1 text-2xl font-bold text-[var(--tf-navy)]">
                   {selectedContributorDonations.length}
@@ -533,7 +534,7 @@ export const ContributorsView = ({
               </div>
               <div className="rounded-xl border border-[#dce6f5] bg-[#f7faff] p-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  Total Donated
+                  {t("Total Donated")}
                 </p>
                 <p className="mt-1 text-2xl font-bold text-[var(--tf-navy)]">
                   {formatCurrency(selectedContributorTotal)}
@@ -556,12 +557,12 @@ export const ContributorsView = ({
                           {formatDate(donation.donationDate, "dd MMM yyyy, hh:mm a")}
                         </p>
                       </div>
-                      <p className="text-xs text-slate-500">{donation.campaign}</p>
+                      <p className="text-xs text-slate-500">{t(donation.campaign)}</p>
                     </div>
                   ))
               ) : (
                 <p className="rounded-xl border border-dashed border-[var(--tf-border)] bg-[#fafcff] px-3 py-8 text-center text-sm text-slate-500">
-                  No donations found for this contributor.
+                  {t("No donations found for this contributor.")}
                 </p>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { MonthlyTotal } from "../../types/donation";
 import { formatCurrency } from "../../utils/currency";
@@ -9,9 +10,9 @@ interface MonthlyDonationChartProps {
 
 export const MonthlyDonationChart = ({ data, loading }: MonthlyDonationChartProps) => (
   <article className="panel h-[340px]">
-    <h3 className="mb-4 text-lg font-semibold text-white">Monthly Collection</h3>
+    <h3 className="mb-4 text-lg font-semibold text-white">{t("Monthly Collection")}</h3>
     {loading ? (
-      <p className="text-sm text-blue-100/80">Loading chart...</p>
+      <p className="text-sm text-blue-100/80">{t("Loading chart...")}</p>
     ) : (
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 40 }}>
@@ -32,7 +33,7 @@ export const MonthlyDonationChart = ({ data, loading }: MonthlyDonationChartProp
             }}
             formatter={(value: number | string | undefined) => formatCurrency(Number(value ?? 0))}
           />
-          <Bar dataKey="total" fill="#d5e1ff" radius={[6, 6, 0, 0]} />
+          <Bar name={t("Donations")} dataKey="total" fill="#d5e1ff" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     )}

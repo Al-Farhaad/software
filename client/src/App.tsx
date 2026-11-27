@@ -1,5 +1,5 @@
+import { getLocale, t, useLanguage } from "./i18n";
 import { useEffect, useState } from "react";
-import { format } from "date-fns";
 import { RefreshCcw } from "lucide-react";
 import { BottomTabBar } from "./components/layout/BottomTabBar";
 import { DesktopSidebar } from "./components/layout/DesktopSidebar";
@@ -55,18 +55,18 @@ const AuthenticatedApp = ({ currentUser, onLogout }: AuthenticatedAppProps) => {
 
   const handleDownloadReceipt = (donation: Donation) => {
     void generateDonationReceipt(donation).catch((requestError: unknown) => {
-      window.alert(requestError instanceof Error ? requestError.message : "Could not generate receipt.");
+      window.alert(t(requestError instanceof Error ? requestError.message : "Could not generate receipt."));
     });
   };
 
   const handlePrintReceipt = (donation: Donation) => {
     void printDonationReceipt(donation).catch((requestError: unknown) => {
-      window.alert(requestError instanceof Error ? requestError.message : "Could not print receipt.");
+      window.alert(t(requestError instanceof Error ? requestError.message : "Could not print receipt."));
     });
   };
 
   const handleEmailReceipt = async (donation: Donation) => {
-    const email = window.prompt("Send receipt to email", donation.donorEmail ?? "");
+    const email = window.prompt(t("Send receipt to email"), donation.donorEmail ?? "");
     if (!email) {
       return;
     }
@@ -74,10 +74,10 @@ const AuthenticatedApp = ({ currentUser, onLogout }: AuthenticatedAppProps) => {
     setActiveReceiptId(donation._id);
     try {
       await emailReceipt(donation._id, email);
-      window.alert("Receipt email queued successfully.");
+      window.alert(t("Receipt email queued successfully."));
     } catch (requestError) {
       window.alert(
-        requestError instanceof Error ? requestError.message : "Could not send receipt email.",
+        t(requestError instanceof Error ? requestError.message : "Could not send receipt email."),
       );
     } finally {
       setActiveReceiptId(null);
@@ -180,9 +180,9 @@ const AuthenticatedApp = ({ currentUser, onLogout }: AuthenticatedAppProps) => {
             <div className="tf-desktop-toolbar">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-                  {format(new Date(), "EEEE, MMMM d")}
+                  {new Intl.DateTimeFormat(getLocale(), { weekday: "long", month: "long", day: "numeric" }).format(new Date())}
                 </p>
-                <h2 className="text-2xl font-bold text-[var(--tf-navy)]">Hello, {currentUser.name}</h2>
+                <h2 className="text-2xl font-bold text-[var(--tf-navy)]">{t("Hello, {0}", currentUser.name)}</h2>
               </div>
               <button
                 className="tf-btn-outline"
@@ -203,13 +203,13 @@ const AuthenticatedApp = ({ currentUser, onLogout }: AuthenticatedAppProps) => {
                   size={16}
                   className={loading || contributorsLoading || investmentsLoading ? "animate-spin" : ""}
                 />
-                Refresh Data
+                {t("Refresh Data")}
               </button>
             </div>
 
             {(error || contributorError || investmentError) && (
               <p className="mb-4 rounded-xl border border-rose-100 bg-rose-50 px-4 py-2 text-sm text-rose-600">
-                {error ?? contributorError ?? investmentError}
+                {t(error ?? contributorError ?? investmentError ?? "")}
               </p>
             )}
 
@@ -224,6 +224,7 @@ const AuthenticatedApp = ({ currentUser, onLogout }: AuthenticatedAppProps) => {
 };
 
 function App() {
+  useLanguage();
   const [session, setSession] = useState<AuthSession | null>(() => authStorage.getSession());
 
   useEffect(() => {

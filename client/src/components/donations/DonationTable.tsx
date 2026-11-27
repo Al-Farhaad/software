@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { Download, Mail, Printer } from "lucide-react";
 import type { Donation } from "../../types/donation";
 import { formatCurrency } from "../../utils/currency";
@@ -21,13 +22,13 @@ export const DonationTable = ({
   onEmailReceipt,
 }: DonationTableProps) => {
   if (loading) {
-    return <p className="text-sm text-slate-500">Loading donation records...</p>;
+    return <p className="text-sm text-slate-500">{t("Loading donation records...")}</p>;
   }
 
   if (!donations.length) {
     return (
       <div className="rounded-xl border border-dashed border-[#ddd6f3] bg-[#faf8ff] px-4 py-10 text-center">
-        <p className="text-sm text-slate-500">No donations yet. Add your first record to begin.</p>
+        <p className="text-sm text-slate-500">{t("No donations yet. Add your first record to begin.")}</p>
       </div>
     );
   }
@@ -41,7 +42,7 @@ export const DonationTable = ({
               <div className="min-w-0">
                 <p className="truncate font-semibold text-[var(--tf-navy)]">{donation.donorName}</p>
                 <p className="truncate text-xs text-slate-500">
-                  {donation.donorEmail || donation.donorPhone || "N/A"}
+                  {donation.donorEmail || donation.donorPhone || t("N/A")}
                 </p>
               </div>
               <p className="shrink-0 text-sm font-semibold text-[var(--tf-purple)]">
@@ -50,9 +51,9 @@ export const DonationTable = ({
             </div>
 
             <div className="mt-2 grid gap-1 text-xs text-slate-500">
-              <p>Campaign: {donation.campaign}</p>
-              <p>Date: {formatDate(donation.donationDate, "dd MMM yyyy, hh:mm a")}</p>
-              <p>Payment: {donation.paymentMethod.replace("_", " ")}</p>
+              <p>{t("Campaign:")} {t(donation.campaign)}</p>
+              <p>{t("Date:")} {formatDate(donation.donationDate, "dd MMM yyyy, hh:mm a")}</p>
+              <p>{t("Payment:")} {t(donation.paymentMethod.replace("_", " "))}</p>
             </div>
 
             <div className="mt-3 flex flex-wrap gap-2">
@@ -62,7 +63,7 @@ export const DonationTable = ({
                 onClick={() => onPrintReceipt(donation)}
               >
                 <Printer size={14} />
-                Print
+                {t("Print")}
               </button>
               <button
                 className="inline-flex items-center gap-1 rounded-md border border-[#ddd6f3] px-2.5 py-1.5 text-xs text-slate-600 hover:bg-[#f5f1fd]"
@@ -70,7 +71,7 @@ export const DonationTable = ({
                 onClick={() => onDownloadReceipt(donation)}
               >
                 <Download size={14} />
-                PDF
+                {t("PDF")}
               </button>
               <button
                 className="inline-flex items-center gap-1 rounded-md border border-[#ddd6f3] px-2.5 py-1.5 text-xs text-slate-600 hover:bg-[#f5f1fd] disabled:opacity-70"
@@ -79,7 +80,7 @@ export const DonationTable = ({
                 disabled={activeReceiptId === donation._id}
               >
                 <Mail size={14} />
-                {activeReceiptId === donation._id ? "Sending..." : "Email"}
+                {activeReceiptId === donation._id ? t("Sending...") : t("Email")}
               </button>
             </div>
           </article>
@@ -90,12 +91,12 @@ export const DonationTable = ({
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-[#f5f1fd] text-xs uppercase tracking-[0.14em] text-slate-500">
             <tr>
-              <th className="px-4 py-3">Donor</th>
-              <th className="px-4 py-3">Campaign</th>
-              <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3">Amount</th>
-              <th className="px-4 py-3">Payment</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">{t("Donor")}</th>
+              <th className="px-4 py-3">{t("Campaign")}</th>
+              <th className="px-4 py-3">{t("Date")}</th>
+              <th className="px-4 py-3">{t("Amount")}</th>
+              <th className="px-4 py-3">{t("Payment")}</th>
+              <th className="px-4 py-3">{t("Actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -104,15 +105,15 @@ export const DonationTable = ({
                 <td className="px-4 py-3">
                   <p className="font-medium text-[var(--tf-navy)]">{donation.donorName}</p>
                   <p className="text-xs text-slate-500">
-                    {donation.donorEmail || donation.donorPhone || "N/A"}
+                    {donation.donorEmail || donation.donorPhone || t("N/A")}
                   </p>
                 </td>
-                <td className="px-4 py-3">{donation.campaign}</td>
+                <td className="px-4 py-3">{t(donation.campaign)}</td>
                 <td className="px-4 py-3">{formatDate(donation.donationDate, "dd MMM yyyy, hh:mm a")}</td>
                 <td className="px-4 py-3 font-semibold text-[var(--tf-purple)]">
                   {formatCurrency(donation.amount)}
                 </td>
-                <td className="px-4 py-3">{donation.paymentMethod.replace("_", " ")}</td>
+                <td className="px-4 py-3">{t(donation.paymentMethod.replace("_", " "))}</td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2">
                     <button
@@ -121,7 +122,7 @@ export const DonationTable = ({
                       onClick={() => onPrintReceipt(donation)}
                     >
                       <Printer size={14} />
-                      Print
+                      {t("Print")}
                     </button>
                     <button
                       className="inline-flex items-center gap-1 rounded-md border border-[#ddd6f3] px-2.5 py-1.5 text-xs text-slate-600 hover:bg-[#f5f1fd]"
@@ -129,7 +130,7 @@ export const DonationTable = ({
                       onClick={() => onDownloadReceipt(donation)}
                     >
                       <Download size={14} />
-                      PDF
+                      {t("PDF")}
                     </button>
                     <button
                       className="inline-flex items-center gap-1 rounded-md border border-[#ddd6f3] px-2.5 py-1.5 text-xs text-slate-600 hover:bg-[#f5f1fd] disabled:opacity-70"
@@ -138,7 +139,7 @@ export const DonationTable = ({
                       disabled={activeReceiptId === donation._id}
                     >
                       <Mail size={14} />
-                      {activeReceiptId === donation._id ? "Sending..." : "Email"}
+                      {activeReceiptId === donation._id ? t("Sending...") : t("Email")}
                     </button>
                   </div>
                 </td>

@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import type { AnalyticsFilterType } from "../../utils/analytics-filter";
 
 interface AnalyticsFilterBarProps {
@@ -33,7 +34,7 @@ export const AnalyticsFilterBar = ({
           type="button"
           onClick={() => onFilterTypeChange(option.value)}
         >
-          {option.label}
+          {t(option.label)}
         </button>
       ))}
     </div>

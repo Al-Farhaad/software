@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { CampaignTotal } from "../../types/donation";
 import { formatCurrency } from "../../utils/currency";
@@ -11,15 +12,15 @@ const PIE_COLORS = ["#d5e1ff", "#8ca9f9", "#6183df", "#496bc7", "#2f53af", "#1f3
 
 export const CampaignDistributionChart = ({ data, loading }: CampaignDistributionChartProps) => (
   <article className="panel h-[340px]">
-    <h3 className="mb-4 text-lg font-semibold text-white">Campaign Distribution</h3>
+    <h3 className="mb-4 text-lg font-semibold text-white">{t("Campaign Distribution")}</h3>
     {loading ? (
-      <p className="text-sm text-blue-100/80">Loading chart...</p>
+      <p className="text-sm text-blue-100/80">{t("Loading chart...")}</p>
     ) : (
       <div className="grid h-full gap-4 md:grid-cols-[1fr_auto]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={data}
+              data={data.map((entry) => ({ ...entry, campaign: t(entry.campaign) }))}
               dataKey="total"
               nameKey="campaign"
               cx="50%"
@@ -53,7 +54,7 @@ export const CampaignDistributionChart = ({ data, loading }: CampaignDistributio
                 className="inline-block h-3 w-3 rounded-full"
                 style={{ backgroundColor: PIE_COLORS[index % PIE_COLORS.length] }}
               />
-              <span>{item.campaign}</span>
+              <span>{t(item.campaign)}</span>
             </li>
           ))}
         </ul>

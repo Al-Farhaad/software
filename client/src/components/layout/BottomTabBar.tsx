@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { BOTTOM_NAV_ITEMS } from "../../data/app-navigation";
 import type { AppTab } from "../../types/ui";
 
@@ -19,7 +20,7 @@ export const BottomTabBar = ({ activeTab, onChange }: BottomTabBarProps) => (
         onClick={() => onChange(id)}
       >
         <Icon size={17} />
-        <span>{label}</span>
+        <span>{t(label)}</span>
       </button>
     ))}
   </nav>
