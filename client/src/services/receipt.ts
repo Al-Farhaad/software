@@ -20,6 +20,36 @@ const pdfSize = {
   height: 302.5219,
 };
 
+const maxReceiptPdfBytes = 2_000_000;
+
+const createCompressedReceiptPdf = (canvas: HTMLCanvasElement): jsPDF => {
+  let image = canvas;
+  while (true) {
+    for (const quality of [0.85, 0.7, 0.55]) {
+      const doc = new jsPDF({
+        orientation: "landscape",
+        unit: "pt",
+        format: [pdfSize.height, pdfSize.width],
+        compress: true,
+      });
+      doc.addImage(image.toDataURL("image/jpeg", quality), "JPEG", 0, 0, pdfSize.width, pdfSize.height);
+      // Check the complete PDF, including its overhead, before saving or sharing.
+      if (doc.output("arraybuffer").byteLength <= maxReceiptPdfBytes) return doc;
+    }
+
+    if (image.width <= 800) throw new Error("Could not compress receipt below 2 MB.");
+    const smallerImage = document.createElement("canvas");
+    smallerImage.width = Math.max(800, Math.floor(image.width * 0.8));
+    smallerImage.height = Math.round(canvas.height * smallerImage.width / canvas.width);
+    const context = smallerImage.getContext("2d");
+    if (!context) throw new Error("Could not compress receipt image.");
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(canvas, 0, 0, smallerImage.width, smallerImage.height);
+    image = smallerImage;
+  }
+};
+
 const colors = {
   page: "#dfeaf4",
   ink: "#414b96",
@@ -309,6 +339,21 @@ const createOverlayImage = (
     opacity: String(definition.opacity ?? 1),
     pointerEvents: "none",
   });
+  const preserveAspectRatio = () => {
+    if (!image.naturalWidth || !image.naturalHeight) return;
+    // html2canvas does not reliably honor object-fit; size the image itself.
+    const scale = Math.min(definition.width / image.naturalWidth, definition.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    applyStyles(image, {
+      width: `${width}px`,
+      height: `${height}px`,
+      left: `${definition.left + (definition.width - width) / 2}px`,
+      top: `${definition.top + (definition.height - height) / 2}px`,
+    });
+  };
+  image.addEventListener("load", preserveAspectRatio, { once: true });
+  if (image.complete) preserveAspectRatio();
   return image;
 };
 
@@ -572,14 +617,7 @@ const renderReceiptPdf = async (donation: Donation) => {
     });
     drawReceiptText(canvas, receiptElement);
 
-    const doc = new jsPDF({
-      orientation: "landscape",
-      unit: "pt",
-      format: [pdfSize.height, pdfSize.width],
-    });
-
-    doc.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, pdfSize.width, pdfSize.height);
-    return doc;
+    return createCompressedReceiptPdf(canvas);
   } finally {
     receiptElement.remove();
   }

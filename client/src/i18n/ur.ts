@@ -1,5 +1,7 @@
 /** English keys are also the fallback copy. Keep stored/API values in English. */
 export const ur: Record<string, string> = {
+  "Could not compress receipt below 2 MB.": "رسید کا حجم 2 میگا بائٹ سے کم نہیں کیا جا سکا۔",
+  "Could not compress receipt image.": "رسید کی تصویر کا حجم کم نہیں کیا جا سکا۔",
   "Taba Foundation": "طابہ فاؤنڈیشن",
   "Taba Foundation for": "طابہ فاؤنڈیشن برائے",
   "Bright Future": "روشن مستقبل",
